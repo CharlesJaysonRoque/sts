@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz System</title>
+
+<style>
+body{
+  font-family:Arial;
+  background:#f2f2f2;
+  padding:20px;
+}
+h1{text-align:center;}
+button{
+  width:100%;
+  padding:12px;
+  font-size:18px;
+  margin-top:10px;
+}
+.question{
+  background:white;
+  padding:15px;
+  margin-bottom:10px;
+  border-radius:8px;
+}
+.reviewItem{
+  background:white;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:6px;
+}
+select,input{
+  width:100%;
+  padding:8px;
+  margin-top:6px;
+}
+#menuPage, #reviewPage, #quizPage, #difficultyPage, #resultPage{
+  display:none;
+}
+#score{
+  font-size:40px;
+  font-weight:bold;
+  margin-top:20px;
+}
+.maroon{color:maroon}
+.red{color:red}
+.orange{color:orange}
+.yellow{color:gold}
+.lime{color:limegreen}
+.green{color:green}
+.blue{color:blue}
+.correct{color:green}
+.wrong{color:red}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div id="menuPage">
+<h1>Quiz Menu</h1>
+<button onclick="startReview()">Review</button>
+<button onclick="showDifficultySelector()">Start Quiz</button>
+</div>
+
+<!-- REVIEW -->
+<div id="reviewPage">
+<h1>Reviewer</h1>
+<div id="reviewList"></div>
+<button onclick="showMenu()">Back to Menu</button>
+</div>
+
+<!-- DIFFICULTY SELECTOR -->
+<div id="difficultyPage">
+<h1>Select Difficulty</h1>
+<select id="difficulty">
+<option value="4">Easy (4 choices)</option>
+<option value="10">Normal (10 choices)</option>
+<option value="hard">Hard (All choices)</option>
+<option value="extreme">Extreme (Search Combobox)</option>
+</select>
+<button onclick="startQuizMenu()">Start Quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizPage">
+<h1>Quiz</h1>
+<div id="quiz"></div>
+<button onclick="submitQuiz()">Submit</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage">
+<h1>Result</h1>
+<div id="score"></div>
+<h2>Answer Review</h2>
+<div id="answerReview"></div>
+<button onclick="showMenu()">Back to Menu</button>
+</div>
+
+<script>
+// Sample data
+const data = [
+
+{q:"A machine capable of doing calculations in seconds that took people hours.",a:"HARVARD MARK 1"},
+{q:"It refers to a false news stories and articles.",a:"FAKE NEWS"},
+{q:"The person behind the invention of amplifier.",a:"GORDON GOULD"},
+{q:"Computer Age, Digital Age, or Age of New Media is also known as",a:"INFORMATION AGE"},
+{q:"The president and Creative director of Waters Design Associates, Inc.",a:"JOHN WATERS"},
+{q:"An electromechanical machine that allowed British to read all daily German naval Enigma traffic.",a:"BOMBE"},
+{q:"What specific new forms of communication were introduced to send message to associate or friends in convenient way.",a:"ELECTRONIC MAIL / E-MAIL"},
+{q:"If a person shares a true story about someone’s past to damage their reputation, this an example of?",a:"MALINFORMATION"},
+{q:"What term describes the right to keep one's personal information and activities confidential?",a:"PRIVACY"},
+{q:"The beginning of Digital Age was set up through the invention of this item. The item is called",a:"TRANSISTOR"},
+{q:"If a fake news article is intentionally created and shared to mislead people about an event, what type of information is being spread?",a:"DISINFORMATION"},
+{q:"The question 'Does it link to external sources, such as websites, files, or images that are heavily skewed towards that point of view?' is one of what fact check category?",a:"LOOK FOR BIAS/ BIAS"},
+{q:"When you critically assess every information you come across online, what fact check category is this?",a:"JUDGE HARD"},
+{q:"If someone shares a rumor they believe to be true without verifying it, what type of information are they spreading?",a:"MISINFORMATION"},
+{q:"Before citing a medical article in her research paper, Sarah checks the author’s qualifications and previous work to ensure they are a qualified expert in the field. what fact check category is Sarah doing?",a:"CHECK CREDENTIALS"},
+{q:"What is IUCN stands for?",a:"INTERNATIONAL UNION for the CONSERVATION OF NATURE"},
+{q:"What is the second of direct drivers of biodiversity loss that has caused 33% of marine fish stocks to be overfished?",a:"OVEREXPLOITATION"},
+{q:"How many percent of emergent infectious diseases in the recent years have stemmed from zoonosis.",a:"70%"},
+{q:"Second protection mechanism. It happens when a virus reaches an intermediary host.",a:"BUFFER"},
+{q:"The most common level of biodiversity and comprises the number of different species at a place.",a:"SPECIES DIVERSITY"},
+{q:"It refers to the variations in ecosystems within geographical location.",a:"ECOSYSTEM DIVERSITY"},
+{q:"An infectious disease transmitted from animals to humans.",a:"ZOONOSIS"},
+{q:"Who is liable on the loss of 83% of all wild mammals and half of all plants according to Carrington?",a:"HUMANS"},
+{q:"Species who were introduced and threaten to the native biodiversity.",a:"INVASIVE ALIEN SPECIES"},
+{q:"It happens when a virus reaches an intermediary host, in which it is unable to achieve optimal concentration to thrive.",a:"DILUTION"},
+{q:"What virus is believed to spread by reservoir host (bats) then transferred to an intermediate host (pangolins).",a:"COVID-19"},
+{q:"What do you call the state in which environmental health, animal health, and human health are interdependent?",a:"ONE HEALTH"},
+{q:"A mainstreaming about the informed inclusion of relevant environmental concerns into the other sectors’ decision and actions.",a:"BIODIVERSITY MAINSTREAMING"},
+{q:"A threat in biodiversity by altering habitats and disrupting ecosystems, making it difficult for many species to survive.",a:"CLIMATE CHANGE"},
+{q:"A group of birds with different color is under on what biodiversity level?",a:"GENETIC DIVERSITY"},
+{q:"What is the second of direct drivers of biodiversity loss that has caused 33% of marine fish stocks to be overfished?",a:"OVEREXPLOITATION"},
+{q:"Second protection mechanism. It happens when a virus reaches an intermediary host.",a:"BUFFER"},
+{q:"It refers to a state of complete physical, mental and social well-being.",a:"HEALTH"},
+{q:"A moral theory which states that actions should be judged right or wrong based on whether they maximized pleasure and minimize pain.",a:"UTILITARIANISM"},
+{q:"Cholera outbreak during 1831 is also known as",a:"BROAD STREET CHOLERA OUTBREAK or GOLDEN SQUARE OUTBREAK"},
+{q:"It focuses on the protection and promotion of the health of the entire populations",a:"PUBLIC HEALTH"},
+{q:"The person / expert focuses on bacteria and public health and a leading figure of 20th century.",a:"CHARLES-EDWARD A. WINSLOW"},
+{q:"Two most common diagnostic test for COVID-19",a:"MOLECULAR TEST and ANTIGEN TEST"},
+{q:"Vaccine developed by Sinopharms Beihing",a:"SINOPHARM BIBP COVID-10 VACCINE"},
+{q:"In the Epidemiologic Triangle, the WHAT is considered the",a:"AGENT"},
+{q:"The Father of Epidemiology.",a:"JOHN SNOW"},
+{q:"What climatic phenomenon is characterized by the warming of ocean surface waters in the central and eastern Pacific, often leading to significant weather changes globally?",a:"EL NINO"},
+{q:"What is the name of the Philippine law that mandates the establishment of a climate change action plan and the creation of a framework for addressing climate change impacts?",a:"R.A 9279 / Climate Change Act of 2009"},
+{q:"R.A 10121 is also known as",a:"Philippine Disaster Reduction and Management Act of 2010"},
+{q:"What environmental phenomenon refers to the process by which acidic substances, often from industrial emissions, fall to the ground as precipitation, impacting ecosystems and water sources?",a:"ACID DEPOSITION"},
+{q:"What field of study explores the moral relationship between humans and the natural world, focusing on the ethical implications of environmental conservation and resource management?",a:"ENVIRONMENTAL ETHICS"},
+{q:"What is the term for the long-term rise in Earth's average surface temperature due to human activities, primarily the emission of greenhouse gases?",a:"GLOBAL WARMING"},
+{q:"What is the process called that involves the clearing or thinning of forests, often resulting in damage to the quality of the land?",a:"DEFORESTATION"},
+{q:"R.A 8749 is also known as",a:"Philippine Clean Air Act of 1999"},
+{q:"Philippine Clean Water Act of 2004 is also known as",a:"R.A 9275"},
+{q:"What term describes the practice of purchasing products that are environmentally friendly and ethically produced, often aimed at reducing one's ecological footprint?",a:"GREEN CONSUMERISM"}
+
+];
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+const allAnswers=[...new Set(data.map(d=>d.a))];
+let difficulty;
+
+// SHOW MENU
+function showMenu(){
+  document.getElementById("menuPage").style.display="block";
+  document.getElementById("reviewPage").style.display="none";
+  document.getElementById("quizPage").style.display="none";
+  document.getElementById("difficultyPage").style.display="none";
+  document.getElementById("resultPage").style.display="none";
+}
+
+// REVIEW
+function startReview(){
+  document.getElementById("menuPage").style.display="none";
+  document.getElementById("reviewPage").style.display="block";
+  let review=document.getElementById("reviewList");
+  review.innerHTML="";
+  shuffle(data);
+  data.forEach((item,i)=>{
+    let div=document.createElement("div");
+    div.className="reviewItem";
+    div.innerHTML="<b>"+(i+1)+". "+item.q+"</b><br>"+item.a;
+    review.appendChild(div);
+  });
+}
+
+// SHOW DIFFICULTY SELECTOR
+function showDifficultySelector(){
+  document.getElementById("menuPage").style.display="none";
+  document.getElementById("difficultyPage").style.display="block";
+}
+
+// START QUIZ AFTER DIFFICULTY
+function startQuizMenu(){
+  difficulty=document.getElementById("difficulty").value;
+  document.getElementById("difficultyPage").style.display="none";
+  document.getElementById("quizPage").style.display="block";
+  startQuiz();
+}
+
+// QUIZ LOGIC
+function startQuiz(){
+  document.getElementById("quiz").innerHTML="";
+  shuffle(data);
+  const quiz=document.getElementById("quiz");
+  data.forEach((item,i)=>{
+    let div=document.createElement("div");
+    div.className="question";
+    let p=document.createElement("p");
+    p.innerText=(i+1)+". "+item.q;
+    div.appendChild(p);
+
+    if(difficulty==="extreme"){
+      let input=document.createElement("input");
+      input.setAttribute("list","answers");
+      input.placeholder="Type or search answer";
+      input.dataset.correct=item.a;
+      div.appendChild(input);
+    }else{
+      let select=document.createElement("select");
+      select.dataset.correct=item.a;
+      let defaultOpt=document.createElement("option");
+      defaultOpt.text="Select an answer";
+      defaultOpt.value="";
+      select.appendChild(defaultOpt);
+      let limit=difficulty==="hard"?allAnswers.length:Number(difficulty);
+      let answers=[item.a];
+      let others=allAnswers.filter(a=>a!==item.a);
+      shuffle(others);
+      answers=answers.concat(others.slice(0,limit-1));
+      shuffle(answers);
+      answers.forEach(ans=>{
+        let opt=document.createElement("option");
+        opt.text=ans;
+        opt.value=ans;
+        select.appendChild(opt);
+      });
+      div.appendChild(select);
+    }
+    quiz.appendChild(div);
+  });
+
+  if(difficulty==="extreme"){
+    let datalist=document.createElement("datalist");
+    datalist.id="answers";
+    allAnswers.forEach(a=>{
+      let o=document.createElement("option");
+      o.value=a;
+      datalist.appendChild(o);
+    });
+    document.body.appendChild(datalist);
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  let elements=document.querySelectorAll("#quiz select,#quiz input");
+  let score=0;
+  for(let i=0;i<elements.length;i++){
+    let el=elements[i];
+    if(el.value.trim()===""){
+      alert("Please answer Question "+(i+1));
+      el.scrollIntoView({behavior:"smooth",block:"center"});
+      el.focus();
+      return;
+    }
+  }
+
+  let reviewHTML="";
+  elements.forEach((el,i)=>{
+    let questionText = data[i].q; // get the original question
+    if(el.value===el.dataset.correct){
+      score++;
+      reviewHTML+=`<div class="reviewItem correct">
+        ${i+1}<br>
+        <b>Question:</b> ${questionText}<br>
+        Your answer: ${el.value}<br>
+        Correct answer: ${el.dataset.correct}
+      </div>`;
+    }else{
+      reviewHTML+=`<div class="reviewItem wrong">
+        ${i+1}<br>
+        <b>Question:</b> ${questionText}<br>
+        Your answer: ${el.value}<br>
+        Correct answer: ${el.dataset.correct}
+      </div>`;
+    }
+  });
+
+  document.getElementById("quizPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+
+  let scoreDiv=document.getElementById("score");
+  scoreDiv.innerText=score+" / "+data.length;
+  let color="maroon";
+  if(score>=5) color="green";
+  else if(score>=3) color="yellow";
+  else if(score>=1) color="orange";
+  scoreDiv.className=color;
+
+  document.getElementById("answerReview").innerHTML=reviewHTML;
+}
+
+// INITIAL MENU
+showMenu();
+</script>
+
+</body>
+</html>
